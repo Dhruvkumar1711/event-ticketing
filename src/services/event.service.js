@@ -1,0 +1,67 @@
+import events from "../events.js";
+
+let nextId = Math.max(0, ...events.map((event) => event.id)) + 1;
+
+const findEventById = (id) => {
+  return events.find((event) => event.id === id);
+};
+const getAllEvents = (minSeats) => {
+  if (minSeats === undefined) {
+    return events;
+  }
+  return events.filter((event) => event.seats >= minSeats);
+};
+const createEvent = (name, seats) => {
+  const newEvent = {
+    id: nextId++,
+    name,
+    seats,
+  };
+  events.push(newEvent);
+
+  return newEvent;
+};
+const updateEvent = (id, name, seats) => {
+  const index = events.findIndex((event) => event.id === id);
+
+  if (index === -1) {
+    return undefined;
+  }
+
+  events[index] = {
+    id,
+    name,
+    seats,
+  };
+  return events[index];
+};
+
+const patchEvent = (id, updates) => {
+  const index = events.findIndex((event) => event.id === id);
+
+  if (index === -1) {
+    return undefined;
+  }
+  events[index] = {
+    ...events[index],
+    ...updates,
+  };
+  return events[index];
+};
+const deleteEvent = (id) => {
+  const index = events.findIndex((event) => event.id === id);
+  if (index === -1) {
+    return false;
+  }
+  events.splice(index, 1);
+
+  return true;
+};
+export default {
+  findEventById,
+  getAllEvents,
+  createEvent,
+  updateEvent,
+  patchEvent,
+  deleteEvent,
+};

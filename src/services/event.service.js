@@ -5,11 +5,18 @@ let nextId = Math.max(0, ...events.map((event) => event.id)) + 1;
 const findEventById = (id) => {
   return events.find((event) => event.id === id);
 };
-const getAllEvents = (minSeats) => {
-  if (minSeats === undefined) {
-    return events;
+const getAllEvents = (minSeats, search) => {
+  let filteredEvents = events;
+  if (minSeats !== undefined) {
+    filteredEvents = filteredEvents.filter((event) => event.seats >= minSeats);
   }
-  return events.filter((event) => event.seats >= minSeats);
+  if (search !== undefined) {
+    const normalizedSearch = search.trim().toLowerCase();
+    filteredEvents = filteredEvents.filter((event) =>
+      event.name.toLowerCase().includes(normalizedSearch),
+    );
+  }
+  return filteredEvents;
 };
 const createEvent = (name, seats) => {
   const newEvent = {

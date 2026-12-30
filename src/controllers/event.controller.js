@@ -2,17 +2,9 @@ import eventService from "../services/event.service.js";
 import AppError from "../utils/AppError.js";
 
 const getAllEvents = (req, res) => {
-  const minSeats = req.query.minSeats;
-  if (minSeats === undefined) {
-    return res.status(200).json(eventService.getAllEvents());
-  }
-  const seats = Number(minSeats);
-  if (!Number.isInteger(seats) || seats < 0) {
-    return res.status(400).json({
-      message: "Invalid minimum seat",
-    });
-  }
-  const filteredEvents = eventService.getAllEvents(seats);
+  const { minSeats, search } = req.validatedQuery;
+
+  const filteredEvents = eventService.getAllEvents(minSeats, search);
   return res.status(200).json(filteredEvents);
 };
 

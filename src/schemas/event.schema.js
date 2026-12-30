@@ -15,3 +15,14 @@ export const patchEventSchema = createEventSchema
   .refine((data) => Object.keys(data).length !== 0, {
     error: "At least one field is required",
   });
+
+export const eventQuerySchema = z.object({
+  minSeats: z
+    .string()
+    .trim()
+    .min(1)
+    .regex(/^\d+$/, "Minimum seats must contain only digits")
+    .pipe(z.coerce.number().int().nonnegative())
+    .optional(),
+  search: z.string().trim().min(1).optional(),
+});

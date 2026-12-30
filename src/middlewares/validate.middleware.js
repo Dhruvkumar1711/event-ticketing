@@ -1,6 +1,6 @@
-export const validate = (schema) => {
+export const validate = (schema, source = "body") => {
   return (req, res, next) => {
-    const result = schema.safeParse(req.body);
+    const result = schema.safeParse(req[source]);
 
     if (!result.success) {
       return res.status(400).json({
@@ -9,7 +9,17 @@ export const validate = (schema) => {
       });
     }
 
-    req.validatedBody = result.data;
+    if (source === "body") {
+      req.validatedBody = result.data;
+    }
+
+    if (source === "query") {
+      req.validatedQuery = result.data;
+    }
+
+    if (source === "params") {
+      req.validatedParams = result.data;
+    }
 
     next();
   };

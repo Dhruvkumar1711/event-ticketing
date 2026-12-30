@@ -129,3 +129,85 @@ test("GET /unknown-route should return 404 status code", async () => {
   assert.equal(response.body.success, false);
   assert.equal(response.body.message, "Route GET /unknown-route not found");
 });
+
+test("GET /events should support case-insensitive search", async () => {
+  const response = await request(app).get("/events").query({ search: "TECH" });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.length, 1);
+  assert.equal(response.body[0].name, "Tech Fest");
+});
+
+test("GET /events should filter with search and minSeats", async () => {
+  const response = await request(app)
+    .get("/events")
+    .query({ search: "tech", minSeats: 40 });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body, [
+    {
+      id: 2,
+      name: "Tech Fest",
+      seats: 50,
+    },
+  ]);
+});
+
+test("GET /events should return empty", async () => {
+  const response = await request(app).get("/events").query({
+    search: "tech",
+    minSeats: 60,
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body, []);
+});
+
+test("Get /events should reject an empty search", async () => {
+  const response = await request(app).get("/events").query({
+    search: "",
+  });
+
+  assert.equal(response.status, 400);
+  assert.equal(response.body.message, "Validation failed");
+  assert.equal(response.body.errors[0].path[0], "search");
+});
+
+test("Get /events should reject negative seat", async () => {
+  const response = await request(app).get("/events").query({
+    minSeats: -5,
+  });
+
+  assert.equal(response.status, 400);
+  assert.equal(response.body.message, "Validation failed");
+  assert.equal(response.body.errors[0].path[0], "minSeats");
+});
+
+test("Get /events should validate return all events when minSeats is zero", async () => {
+  const response = await request(app).get("/events").query({
+    minSeats: 0,
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.length, 3);
+});
+
+test("Get /events should reject the empty minSeats", async () => {
+  const response = await request(app).get("/events").query({
+    minSeats: "",
+  });
+
+  assert.equal(response.status, 400);
+  assert.equal(response.body.message, "Validation failed");
+  assert.deepEqual(response.body.errors[0].path[0], "minSeats");
+});
+
+test("Get /events should reject the whitespace-only minSeats", async () => {
+  const response = await request(app).get("/events").query({
+    minSeats: " ",
+  });
+
+  assert.equal(response.status, 400);
+  assert.equal(response.body.message, "Validation failed");
+  assert.deepEqual(response.body.errors[0].path[0], "minSeats");
+});

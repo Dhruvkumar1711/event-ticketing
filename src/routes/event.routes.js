@@ -5,11 +5,16 @@ import { validate } from "../middlewares/validate.middleware.js";
 import {
   createEventSchema,
   patchEventSchema,
+  eventQuerySchema,
 } from "../schemas/event.schema.js";
 
 const router = express.Router();
 
-router.get("/", eventController.getAllEvents);
+router.get(
+  "/",
+  validate(eventQuerySchema, "query"),
+  eventController.getAllEvents,
+);
 router.get("/:id", validateEventId, eventController.getEventByID);
 
 router.post("/", validate(createEventSchema), eventController.createEvent);

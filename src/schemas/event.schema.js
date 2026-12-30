@@ -21,6 +21,7 @@ export const eventQuerySchema = z.object({
     .string()
     .trim()
     .min(1)
+    .regex(/^\d+$/, "Minimum seats must contain only digits")
     .pipe(z.coerce.number().int().nonnegative())
     .optional(),
   search: z.string().trim().min(1).optional(),

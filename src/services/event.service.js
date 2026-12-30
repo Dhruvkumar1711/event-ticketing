@@ -11,7 +11,7 @@ const getAllEvents = (minSeats, search) => {
     filteredEvents = filteredEvents.filter((event) => event.seats >= minSeats);
   }
   if (search !== undefined) {
-    const normalizedSearch = search.trim().toLowerCase();
+    const normalizedSearch = search.toLowerCase();
     filteredEvents = filteredEvents.filter((event) =>
       event.name.toLowerCase().includes(normalizedSearch),
     );

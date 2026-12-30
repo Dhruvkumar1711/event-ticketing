@@ -144,11 +144,13 @@ test("GET /events should filter with search and minSeats", async () => {
     .query({ search: "tech", minSeats: 40 });
 
   assert.equal(response.status, 200);
-  assert.deepEqual(response.body[0], {
-    id: 2,
-    name: "Tech Fest",
-    seats: 50,
-  });
+  assert.deepEqual(response.body, [
+    {
+      id: 2,
+      name: "Tech Fest",
+      seats: 50,
+    },
+  ]);
 });
 
 test("GET /events should return empty", async () => {
@@ -190,7 +192,7 @@ test("Get /events should validate return all events when minSeats is zero", asyn
   assert.equal(response.body.length, 3);
 });
 
-test("Get /events should reject the empty Query", async () => {
+test("Get /events should reject the empty minSeats", async () => {
   const response = await request(app).get("/events").query({
     minSeats: "",
   });
@@ -200,7 +202,7 @@ test("Get /events should reject the empty Query", async () => {
   assert.deepEqual(response.body.errors[0].path[0], "minSeats");
 });
 
-test("Get /events should reject the empty Query", async () => {
+test("Get /events should reject the whitespace-only minSeats", async () => {
   const response = await request(app).get("/events").query({
     minSeats: " ",
   });
